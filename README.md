@@ -1,6 +1,12 @@
-# 热点哨兵 / HotspotPilot
+# 热点哨兵 HotspotPilot
+
+**中文** | [English](README.en.md)
 
 Android 应用（包名 `com.fang.hotspotpilot`），按可配置规则自动开关手机热点。适配 vivo X Fold 5（V2436A，Android 17 / OriginOS 17.0），不限于该机型。
+
+<img src="icon-final-preview.png" width="240" alt="热点哨兵图标" />
+
+## 功能特性
 
 - 规则条件：已连接 WiFi（从扫描列表选择）、附近有 WiFi（可多选 + 信号门槛）、蓝牙设备（已连接 / 未连接指定设备，从已配对列表选择或手动输入名称）、地理围栏（多个点，公里半径）、时间段（每天/工作日/节假日/周末/自定义星期/自定义日期，支持跨零点）。
 - 多条条件为“且”关系；同一时刻只有一条规则生效：按优先级数字从大到小（相同优先级按列表顺序）取第一条全部条件满足的规则，其余跳过；没有任何规则命中时保持当前热点状态不变。生效的规则在列表卡片上显示“当前生效”标签。
@@ -11,10 +17,14 @@ Android 应用（包名 `com.fang.hotspotpilot`），按可配置规则自动开
 - 命中规则变化时立即执行（不再有防抖等待），两次热点切换至少间隔 60 秒。
 - 后台常驻前台服务 + 开机自启 + 15 分钟看门狗；标准/省电/最省电三档频率（30s/60s/300s 评估，60s/120s/360s 扫描与定位）。
 - 日志最多保留 200 条；切换热点、Shizuku 断开时发通知。
+- 所有规则、围栏、设置与日志只保存在本机，不上传任何数据。
 
-## 安装
+## 下载安装
 
-APK 位于 `dist/HotspotPilot-v1.2.0.apk`（versionCode 3 / versionName 1.2.0，使用 debug 证书签名，可直接安装）。旧版 `HotspotPilot-v1.1.0.apk`、`HotspotPilot-v1.0.0.apk` 仍保留。
+前往 [Releases](../../releases/latest) 下载最新版 `HotspotPilot-v1.2.0.apk`（minSdk 26 / Android 8.0+，targetSdk 35，debug 证书签名，可直接安装）。
+
+- 当前版本：v1.2.0（versionCode 7）
+- 历史版本与改动见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 使用前准备
 
@@ -80,11 +90,20 @@ APK 位于 `dist/HotspotPilot-v1.2.0.apk`（versionCode 3 / versionName 1.2.0，
 - 热点开关依赖 Shizuku UserService 反射调用系统隐藏接口。不同系统版本类名/方法签名可能有差异，代码已做多候选兼容（`TetheringManager$TetheringRequest$Builder` / `TetheringRequest$Builder`、`getWifiApEnabledState` / `getWifiApState`、`dumpsys tethering` / `dumpsys wifi` 兜底）。若「状态 → 测试热点开关」失败，日志会记录具体错误；可开启无障碍兜底。
 - 附近 WiFi 扫描使用 `cmd wifi start-scan` + `cmd wifi list-scan-results`（shell 身份），部分系统可能限制扫描频率或返回格式不同，解析器已做容错。
 - 高德瓦片为 GCJ-02 坐标，应用内部统一存 WGS-84，地图选点自动换算；高德瓦片接口为公开网页瓦片，若失效可在设置切换 OSM。
+- OriginOS 桌面会把第三方自适应图标统一裁成正圆，图标按圆形观感设计；下拉通知中心的图标缓存如未刷新，切换一次深色模式或重启手机即可更新。
 - 已在 vivo X Fold 5（V2436A，Android 17 / OriginOS 17.0）上实测：Shizuku 13.6.0 UserService 连接正常；热点状态通过 `IWifiManager.getWifiApEnabledState()` 读取（11 关 / 13 开）；开关热点通过 `ITetheringConnector.startTethering/stopTethering`（请求禁用运营商开通界面并豁免 entitlement 检查）实现，单次开关约 1.5 秒；“测试热点开关”与规则“公司开热点”均验证通过。
-- v1.2.0 实测：新增“最省电”档（300 秒评估 / 360 秒扫描定位）可选；设置页去掉“切换控制（防抖/冷却）”和“保存设置”按钮，状态页去掉“待确认”行；新图标「午夜霓虹」（深蓝夜空底 + 青色霓虹信号波 + 白色闪电，含 Android 13+ 单色层，通知小图标同步为白色闪电+双弧剪影）在桌面和下拉通知中心均已生效（OriginOS 桌面会把第三方自适应图标统一裁成正圆，换用 drawable-v26 等结构也无法改变；通知中心图标缓存需切换一次深色模式或重启手机后刷新）；规则命中后立即生效不再需要等待多轮确认；长间隔规则生效期间收到 WiFi/蓝牙事件或解锁会立即评估并重排下次时间。
-- v1.1.0 实测：状态栏/底部导航栏沉浸式适配正常（标题不再与状态栏时间重叠）；授予“附近的设备”权限后状态页显示蓝牙连接状态，蓝牙设备选择器能列出已配对设备（5 台）并可选择“已连接/未连接”；带“蓝牙未连接：WF-1000XM5”条件的规则评估命中并写入日志；把“公司开热点”间隔设为 30 分钟后状态页显示“下次评估（约 30 分钟后）”，改回 0 后恢复默认频率；规则卡片显示“当前生效”标签且规则名不再换行；快捷操作按钮（含“电池优化白名单”）单行显示；静默时段卡片可开关并设置起止时间。
 - 热点开关的回调（IIntResultListener）在该机型上未回调，已改为调用后轮询热点状态确认，实测可靠。
 - 后台保活（OriginOS 的“后台高耗电”“自启动”“睡眠模式白名单”）无法通过 adb 设置，需按上面“vivo / OriginOS 保活建议”手动设置。
+
+## 版本记录
+
+| 版本 | 日期 | 主要改动 |
+| --- | --- | --- |
+| [v1.2.0](../../releases/tag/v1.2.0) | 2026-12-30 | 长间隔规则事件唤醒（WiFi/蓝牙/解锁广播立即评估并重排下次时间）；新增“最省电”档（300 秒评估 / 360 秒扫描定位）；去掉“切换控制（防抖/冷却）”与“保存设置”，设置即时生效，状态页去掉“待确认”；新图标“午夜霓虹”与通知小图标 |
+| [v1.1.0](../../releases/tag/v1.1.0) | 2026-12-29 | 边到边适配；蓝牙设备条件（已配对列表选择 + 已连接/未连接）；每规则评估间隔；静默时段；规则卡片“当前生效”标签；快捷按钮单行；改规则/设置后服务立即重估 |
+| [v1.0.0](../../releases/tag/v1.0.0) | 2026-12-29 | 首个版本：规则引擎（已连接 WiFi / 附近 WiFi / 地理围栏 / 时间段与节假日）、优先级、防抖与冷却、Shizuku 开关热点、无障碍兜底、前台服务与看门狗、地图选点、日志、设置 |
+
+完整改动见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 构建
 
@@ -95,3 +114,16 @@ APK 位于 `dist/HotspotPilot-v1.2.0.apk`（versionCode 3 / versionName 1.2.0，
 ```
 
 工具链：JDK 17、Android SDK 35、Gradle 8.9、AGP 8.7.3、Kotlin 2.0.21。需在 `local.properties` 中写 `sdk.dir=<Android SDK 路径>`。
+
+## 技术栈与致谢
+
+- 语言：Kotlin（另有 1 个 AIDL 接口文件 `IHotspotService.aidl`）
+- [AndroidX](https://developer.android.com/jetpack/androidx) / [Material Components](https://github.com/material-components/material-components-android)（Apache-2.0）
+- [osmdroid](https://github.com/osmdroid/osmdroid)（Apache-2.0）：地图选点
+- [Shizuku](https://github.com/RikkaApps/Shizuku-API)（Apache-2.0）：热点开关
+- [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass)（Apache-2.0）
+- 高德地图瓦片、OpenStreetMap 地图数据
+
+## 许可证
+
+[MIT](LICENSE)
