@@ -1,129 +1,131 @@
-# 热点哨兵 HotspotPilot
+# HotspotPilot
 
-**中文** | [English](README.en.md)
+[![release](https://img.shields.io/github/v/release/yiayiz/HotspotPilot?label=release)](https://github.com/yiayiz/HotspotPilot/releases) [![license](https://img.shields.io/github/license/yiayiz/HotspotPilot?label=license)](LICENSE) [![downloads](https://img.shields.io/github/downloads/yiayiz/HotspotPilot/total?label=downloads)](https://github.com/yiayiz/HotspotPilot/releases) ![platform](https://img.shields.io/badge/platform-Android-green) ![language](https://img.shields.io/badge/language-Kotlin%2099.8%25-blue) [![code size](https://img.shields.io/github/languages/code-size/yiayiz/HotspotPilot?label=code%20size)](https://github.com/yiayiz/HotspotPilot) [![last commit](https://img.shields.io/github/last-commit/yiayiz/HotspotPilot?label=last%20commit)](https://github.com/yiayiz/HotspotPilot/commits/main)
 
-Android 应用（包名 `com.fang.hotspotpilot`），按可配置规则自动开关手机热点。适配 vivo X Fold 5（V2436A，Android 17 / OriginOS 17.0），不限于该机型。
+**English** | [中文](README.zh-CN.md)
 
-<img src="icon-final-preview.png" width="240" alt="热点哨兵图标" />
+An Android app (package `com.fang.hotspotpilot`) that turns your phone's hotspot on or off automatically according to configurable rules. Built and tested on vivo X Fold 5 (V2436A, Android 17 / OriginOS 17.0); not limited to that device.
 
-## 功能特性
+<img src="icon-final-preview.png" width="240" alt="HotspotPilot icon" />
 
-- 规则条件：已连接 WiFi（从扫描列表选择）、附近有 WiFi（可多选 + 信号门槛）、蓝牙设备（已连接 / 未连接指定设备，从已配对列表选择或手动输入名称）、地理围栏（多个点，公里半径）、时间段（每天/工作日/节假日/周末/自定义星期/自定义日期，支持跨零点）。
-- 多条条件为“且”关系；同一时刻只有一条规则生效：按优先级数字从大到小（相同优先级按列表顺序）取第一条全部条件满足的规则，其余跳过；没有任何规则命中时保持当前热点状态不变。生效的规则在列表卡片上显示“当前生效”标签。
-- 只在“命中的规则发生变化”时切换热点：系统或手动关闭热点后不会被强行重开。
-- 每条规则可设“命中后评估间隔”（分钟，0 = 用默认频率）：该规则生效期间，自动评估/扫描/定位改为每 N 分钟一次，例如连上蓝牙耳机后 30 分钟一次、在家连上 SS.6 后 60 分钟一次。
-- 事件唤醒：即使处于长间隔，WiFi 开关/连接变化、蓝牙开关/设备连接变化、解锁手机时会自动提前评估一次并刷新定位与扫描，规则切换无需手动点“立即评估”。
-- 静默时段（可配置，如 00:00–07:00，支持跨零点）：时段内不评估、不扫描 WiFi、不定位，只在静默结束时恢复；手动“立即评估”仍执行。
-- 命中规则变化时立即执行（不再有防抖等待），两次热点切换至少间隔 60 秒。
-- 后台常驻前台服务 + 开机自启 + 15 分钟看门狗；标准/省电/最省电三档频率（30s/60s/300s 评估，60s/120s/360s 扫描与定位）。
-- 日志最多保留 200 条；切换热点、Shizuku 断开时发通知。
-- 所有规则、围栏、设置与日志只保存在本机，不上传任何数据。
+## Features
 
-## 下载安装
+- Rule conditions: connected WiFi (picked from the scan list), nearby WiFi (multi-select + signal threshold), Bluetooth device (connected / not connected to a named device, picked from paired devices or typed manually), geofence (multiple places with radius in km), time window (every day / workdays / holidays / weekends / custom weekdays / custom dates, supports crossing midnight).
+- All conditions in a rule are ANDed. Only one rule can be active at a time: the rule with the highest priority number (ties broken by list order) whose conditions all hold wins; when no rule matches, the current hotspot state is left untouched. The active rule shows an "Active" badge on its card.
+- The hotspot is only toggled when the matching rule changes: a hotspot you (or the system) turned off is never forced back on.
+- Each rule has a "post-match evaluation interval" (minutes, 0 = default frequency): while that rule is active, automatic evaluation / scanning / location run once every N minutes (e.g. every 30 minutes after connecting Bluetooth earbuds, every 60 minutes at home on SS.6).
+- Event wake-up: even during a long interval, WiFi on/off or connection changes, Bluetooth on/off or device connection changes, and unlocking the phone trigger an immediate evaluation with fresh location and WiFi scan, so rule switches never need a manual "Evaluate now".
+- Quiet hours (configurable, e.g. 00:00–07:00, supports crossing midnight): no evaluation, WiFi scan or location fix during the window; resumes when it ends. A manual "Evaluate now" still runs.
+- A changed matching rule is executed immediately (no debounce wait); consecutive hotspot toggles are at least 60 seconds apart.
+- Foreground service + auto-start on boot + 15-minute watchdog; three frequency modes — Standard / Power saving / Max power saving (30s/60s/300s evaluation, 60s/120s/360s scanning and location).
+- Logs keep the latest 200 entries; notifications on hotspot toggles and Shizuku disconnects.
+- All rules, geofences, settings and logs stay on the device; nothing is uploaded.
 
-前往 [Releases](../../releases/latest) 下载最新版 `HotspotPilot-v1.2.0.apk`（minSdk 26 / Android 8.0+，targetSdk 35，debug 证书签名，可直接安装）。
+## Download
 
-- 当前版本：v1.2.0（versionCode 7）
-- 历史版本与改动见 [CHANGELOG.md](CHANGELOG.md)
+Get the latest `HotspotPilot-v1.2.0.apk` from [Releases](../../releases/latest) (minSdk 26 / Android 8.0+, targetSdk 35, signed with a debug certificate for direct installation).
 
-## 使用前准备
+- Current version: v1.2.0 (versionCode 7)
+- Full history and changes: [CHANGELOG.md](CHANGELOG.md)
 
-### 1. 安装并激活 Shizuku
+## Setup
 
-热点开关通过 Shizuku 的 UserService（shell 身份，UID 2000）调用系统 `ITetheringConnector.startTethering/stopTethering` 和 `IWifiManager.getWifiApEnabledState`，不需要配置热点名称或密码，直接切换系统热点开关（沿用系统已保存的热点配置）。
+### 1. Install and activate Shizuku
 
-1. 安装 Shizuku（应用商店或 GitHub 搜索 Shizuku / `moe.shizuku.privileged.api`，本机已安装 v13.6.0）。
-2. 启动 Shizuku 服务，两种方式：
-   - 无线调试（无需电脑）：开发者选项中开启“无线调试”，打开 Shizuku →“通过无线调试启动”，按提示配对。
-   - 电脑 USB（本机已验证）：`adb shell /data/app/~~xxx/moe.shizuku.privileged.api-xxx/lib/arm64/libshizuku.so`（路径可用 `adb shell dumpsys package moe.shizuku.privileged.api | grep codePath` 查到，13.6.0 起启动脚本改为 native 库 `libshizuku.so`）。
-3. 打开热点哨兵 →「状态」页 → 点击“Shizuku 授权”，允许后显示“已连接”。
-4. 手机重启后 Shizuku 会停止，需要重新激活（无线调试或电脑 USB）；本应用会检测并在通知/日志中提醒。
+The hotspot is toggled through a Shizuku UserService (shell identity, UID 2000) calling the hidden system APIs `ITetheringConnector.startTethering/stopTethering` and `IWifiManager.getWifiApEnabledState`. No hotspot name or password needs to be configured; the system hotspot switch is flipped using the saved system hotspot configuration.
 
-### 2. 权限
+1. Install Shizuku (app store or GitHub: Shizuku / `moe.shizuku.privileged.api`; tested with v13.6.0).
+2. Start the Shizuku service, either way:
+   - Wireless debugging (no PC): enable "Wireless debugging" in Developer options, open Shizuku → "Start via wireless debugging" and pair as prompted.
+   - USB from a PC (verified): `adb shell /data/app/~~xxx/moe.shizuku.privileged.api-xxx/lib/arm64/libshizuku.so` (find the path with `adb shell dumpsys package moe.shizuku.privileged.api | grep codePath`; since 13.6.0 the launcher is the native library `libshizuku.so`).
+3. Open HotspotPilot → Status tab → tap "Shizuku authorization" and allow; it should show "Connected".
+4. Shizuku stops on reboot and must be re-activated (wireless debugging or USB); the app detects this and reminds you in notifications and logs.
 
-在「状态」页的“权限检查”里逐项点击授予：
+### 2. Permissions
 
-- 定位权限（前台）：地理围栏需要；后台定位建议选“始终允许”。
-- 通知权限：常驻运行通知与切换提醒。
-- 电池优化白名单：点击“电池优化白名单”并允许（同时 Shizuku 连接后会自动执行 `cmd deviceidle whitelist +com.fang.hotspotpilot`）。
-- 无障碍兜底（可选，默认关闭）：开启后需在系统设置中启用“热点哨兵 · 热点开关兜底”无障碍服务；仅在 Shizuku 切换失败时，通过快捷设置面板点击“热点”磁贴兜底。
+Grant each item under "Permission check" on the Status tab:
 
-### 3. vivo / OriginOS 保活建议
+- Location (foreground): needed for geofences; background location is recommended to be "Allow all the time".
+- Notifications: the ongoing service notification and toggle alerts.
+- Battery optimization whitelist: tap "Battery optimization whitelist" and allow (once Shizuku connects the app also runs `cmd deviceidle whitelist +com.fang.hotspotpilot` automatically).
+- Accessibility fallback (optional, off by default): when enabled, also enable the "HotspotPilot · hotspot toggle fallback" accessibility service in system settings; only used when Shizuku fails to toggle, by tapping the Hotspot quick-settings tile.
 
-1. 设置 → 电池 → 后台耗电管理 → 热点哨兵：选择“允许后台高耗电”。
-2. 设置 → 电池 → 更多设置 → 睡眠模式：关闭或把本应用加入白名单。
-3. 最近任务卡片下拉，点击“锁定”本应用。
-4. 设置 → 应用与权限 → 权限管理 → 自启动：允许热点哨兵自启动。
+### 3. vivo / OriginOS keep-alive tips
 
-## 界面说明
+1. Settings → Battery → Background power consumption → HotspotPilot: allow high background power usage.
+2. Settings → Battery → More settings → Sleep mode: turn off or whitelist this app.
+3. Pull down the recent-apps card and lock this app.
+4. Settings → Apps & permissions → Permission manager → Auto-start: allow HotspotPilot to auto-start.
 
-- **规则**：规则列表（按优先级从高到低展示，同优先级保持创建顺序）。卡片显示规则名、启用开关、条件标签与操作标签；当前生效的规则带“当前生效”标签；设置了独立评估间隔的规则额外显示“命中后每 N 分钟评估”标签。点击卡片编辑，右侧开关启用/停用，长按或编辑页内删除。新建/编辑规则时可添加：已连接的 WiFi、附近有 WiFi、蓝牙设备、地理围栏、时间段；并可设置“命中后评估间隔（分钟，0 = 使用默认频率）”。
-- **围栏**：新建/编辑地理围栏（名称、WGS-84 经纬度、半径公里）。点击“在地图上选点”打开地图（默认高德瓦片，自动做 WGS-84 ↔ GCJ-02 转换；可在设置切换 OpenStreetMap），点击地图选点、拖动/缩放，圆圈预览半径。
-- **状态**：运行状态（服务、Shizuku、热点、WiFi、蓝牙、位置、命中规则、上次切换、上次评估、下次评估、错误）、快捷操作（启动/停止监控、立即评估、重置规则状态、测试热点开关、Shizuku 授权、电池优化白名单、无障碍设置、应用详情；按钮文字均单行显示）、权限检查、最近日志。
-- **日志**：最多 200 条，可清空。
-- **设置**：频率模式（标准 30 秒评估 / 60 秒扫描定位、省电 60 秒 / 120 秒、最省电 300 秒 / 360 秒）、静默时段（开关 + 起止时间，默认关闭，默认 00:00–07:00）、地图源、无障碍兜底、节假日编辑（2026/2027 官方 + 2028 推算，可修改并覆盖内置数据）、使用说明。所有设置即时生效；修改频率模式、静默时段、规则或启停规则后，服务会立即按新配置重新评估一次并重排下次时间。
+## Screens
 
-## 规则语义细节
+- **Rules**: rule list (highest priority first; same priority keeps creation order). Cards show the rule name, enable switch, condition tags and action tag; the active rule carries an "Active" badge; rules with a custom interval show a "Evaluate every N min after match" tag. Tap a card to edit, use the switch to enable/disable, long-press or delete inside the editor. A rule can combine: connected WiFi, nearby WiFi, Bluetooth device, geofence, time window; plus the post-match evaluation interval (minutes, 0 = default).
+- **Geofences**: create/edit places (name, WGS-84 latitude/longitude, radius in km). "Pick on map" opens a map (Amap tiles by default with automatic WGS-84 ↔ GCJ-02 conversion; OpenStreetMap can be selected in settings); tap to pick, drag/zoom, with a radius circle preview.
+- **Status**: run state (service, Shizuku, hotspot, WiFi, Bluetooth, location, matching rule, last toggle, last evaluation, next evaluation, error), quick actions (start/stop monitoring, evaluate now, reset rule state, test hotspot toggle, Shizuku authorization, battery optimization whitelist, accessibility settings, app details; all button labels stay on one line), permission check, recent logs.
+- **Logs**: latest 200 entries, can be cleared.
+- **Settings**: frequency mode (Standard 30 s evaluation / 60 s scanning & location, Power saving 60 s / 120 s, Max power saving 300 s / 360 s), quiet hours (switch + start/end time, off by default, default 00:00–07:00), map source, accessibility fallback, holiday editor (official 2026/2027 + estimated 2028, editable to override built-in data), usage guide. Every setting applies immediately; changing the frequency mode, quiet hours, a rule or enabling/disabling a rule makes the service re-evaluate at once and reschedule the next run.
 
-- **已连接的 WiFi**：WiFi 关闭或未连接该 SSID 时不成立。
-- **附近有 WiFi**：WiFi 关闭时不成立；扫描结果中任一所选 SSID 的信号强度 ≥ 门槛（默认 -100 dBm 即不限）即成立；当前已连接的 SSID 视为存在。
-- **蓝牙设备**：“已连接该设备”= 当前有蓝牙连接设备的名称包含该设备（不区分大小写）；“未连接该设备”= 该设备当前未连接（蓝牙关闭时也算未连接）；未授予“附近的设备”权限或设备不支持时不成立。设备可从已配对列表选择，也可手动输入名称。
-- **地理围栏**：“位于围栏内”= 位于所选任一围栏内；“位于围栏外”= 不在所选任何围栏内；没有定位或围栏已被删除时不成立。
-- **时间段**：开始时间含、结束时间不含；跨零点（如 22:00–06:00）按开始那天判断日期类型；支持“全天”。
-- **工作日/节假日**：工作日 = 周一至周五且不在节假日，或调休上班日；节假日/休息日 = 非工作日；周末 = 周六/周日（按字面，不因调休改变）。
-- **切换策略**：每轮评估取最高优先级命中规则（同一时刻只有一条规则生效），首次命中即确认执行；确认结果与上次已执行的规则不同才动作；若热点已是目标状态则只记录不切换；距离上次切换不足 60 秒时暂不切换，并在下一轮（按运行频率的短间隔）重试，不会等长间隔。
-- **独立评估间隔**：规则的 `命中后评估间隔` 大于 0 且该规则为当前生效规则时，下一轮自动评估/扫描/定位推迟到该间隔后（上限 1440 分钟）；没有生效规则或生效规则间隔为 0 时按“设置 → 运行频率”执行。
-- **事件唤醒**：服务监听 WiFi 开关与连接变化、蓝牙开关与设备连接/断开、解锁手机（`USER_PRESENT`）广播；收到后立即评估一次并刷新定位与 WiFi 扫描（解锁只在长间隔规则生效时才强制刷新），因此规则切换不会因为长间隔而延迟；静默时段内仍然跳过。
-- **静默时段**：自动评估在静默时段内直接跳过（不调用 Shizuku、不扫描、不定位），并把下次评估排到静默结束；手动“立即评估”不受限制。
-- **手动操作**：
-  - “立即评估”：强制按当前命中规则执行一次（忽略冷却和“规则未变化”的限制），并强制刷新定位与扫描。手动关闭热点后想按规则重新打开，点它即可。
-  - “重置规则状态”：清空“上次命中规则”记录并立即按当前命中规则执行。
-  - 周期性自动评估仍只在命中规则发生变化时动作，所以手动或系统关闭热点后不会被自动重开。
+## Rule semantics
 
-## 节假日数据
+- **Connected WiFi**: false when WiFi is off or not connected to that SSID.
+- **Nearby WiFi**: false when WiFi is off; true when any selected SSID in the scan results has a signal ≥ threshold (default -100 dBm, i.e. no limit); the currently connected SSID counts as present.
+- **Bluetooth device**: "connected to device" = some currently connected Bluetooth device's name contains the given name (case-insensitive); "not connected to device" = that device is not connected right now (also true when Bluetooth is off); false when the Nearby devices permission is missing or unsupported. Pick from paired devices or type a name.
+- **Geofence**: "inside" = inside any selected fence; "outside" = inside none; false when there is no location fix or the fence was deleted.
+- **Time window**: start inclusive, end exclusive; windows crossing midnight (e.g. 22:00–06:00) use the start day for the date type; "all day" supported.
+- **Workdays / holidays**: workday = Monday–Friday not on a holiday, or a make-up workday; holiday/rest day = not a workday; weekend = Saturday/Sunday literally (not changed by make-up days).
+- **Toggle policy**: each evaluation picks the highest-priority matching rule (only one active at a time) and executes on the first match; action is taken only when the confirmed rule differs from the last executed one; if the hotspot is already in the target state it is only logged; if less than 60 seconds have passed since the last toggle, the toggle is deferred and retried on the next short-interval evaluation instead of waiting for the long interval.
+- **Custom interval**: when the active rule's post-match interval is > 0, the next automatic evaluation/scan/location is postponed by that interval (capped at 1440 minutes); with no active rule or an interval of 0 the Settings frequency mode applies.
+- **Event wake-up**: the service listens for WiFi on/off and connection changes, Bluetooth on/off and device connect/disconnect, and screen unlock (`USER_PRESENT`); each triggers an immediate evaluation with fresh location and WiFi scan (unlock only forces a refresh when a long-interval rule is active). Quiet hours still skip evaluation.
+- **Quiet hours**: automatic evaluation is skipped during the window (no Shizuku call, no scan, no location fix) and the next evaluation is scheduled after the window ends; a manual "Evaluate now" is not restricted.
+- **Manual actions**:
+  - "Evaluate now": forces execution of the current matching rule once (ignoring cooldown and "rule unchanged") and forces fresh location and scan. Use it to re-open the hotspot after turning it off manually.
+  - "Reset rule state": clears the "last matched rule" record and immediately executes the current matching rule.
+  - Periodic evaluation still only acts when the matching rule changes, so a hotspot turned off manually or by the system is never forced back on.
 
-- 2026、2027：国务院办公厅官方放假安排（2027 年为国办发明电〔2026〕10号）。
-- 2028：官方安排通常要到 2027 年 11 月才公布，内置为按现行原则推算的估计值（元旦 1/1–1/3、春节 1/25–2/1、清明 4/4、劳动节 5/1、端午 5/28、国庆 10/1–10/7，无调休上班日），可在「设置 → 节假日」中修改。
+## Holiday data
 
-## 已知限制与排查
+- 2026 and 2027: official State Council holiday arrangements (2027 per 国办发明电〔2026〕10号).
+- 2028: the official schedule is usually published around November 2027, so the built-in data is an estimate following current rules (New Year 1/1–1/3, Spring Festival 1/25–2/1, Qingming 4/4, Labour Day 5/1, Dragon Boat 5/28, National Day 10/1–10/7, no make-up workdays). Editable in Settings → Holidays.
 
-- 热点开关依赖 Shizuku UserService 反射调用系统隐藏接口。不同系统版本类名/方法签名可能有差异，代码已做多候选兼容（`TetheringManager$TetheringRequest$Builder` / `TetheringRequest$Builder`、`getWifiApEnabledState` / `getWifiApState`、`dumpsys tethering` / `dumpsys wifi` 兜底）。若「状态 → 测试热点开关」失败，日志会记录具体错误；可开启无障碍兜底。
-- 附近 WiFi 扫描使用 `cmd wifi start-scan` + `cmd wifi list-scan-results`（shell 身份），部分系统可能限制扫描频率或返回格式不同，解析器已做容错。
-- 高德瓦片为 GCJ-02 坐标，应用内部统一存 WGS-84，地图选点自动换算；高德瓦片接口为公开网页瓦片，若失效可在设置切换 OSM。
-- OriginOS 桌面会把第三方自适应图标统一裁成正圆，图标按圆形观感设计；下拉通知中心的图标缓存如未刷新，切换一次深色模式或重启手机即可更新。
-- 已在 vivo X Fold 5（V2436A，Android 17 / OriginOS 17.0）上实测：Shizuku 13.6.0 UserService 连接正常；热点状态通过 `IWifiManager.getWifiApEnabledState()` 读取（11 关 / 13 开）；开关热点通过 `ITetheringConnector.startTethering/stopTethering`（请求禁用运营商开通界面并豁免 entitlement 检查）实现，单次开关约 1.5 秒；“测试热点开关”与规则“公司开热点”均验证通过。
-- 热点开关的回调（IIntResultListener）在该机型上未回调，已改为调用后轮询热点状态确认，实测可靠。
-- 后台保活（OriginOS 的“后台高耗电”“自启动”“睡眠模式白名单”）无法通过 adb 设置，需按上面“vivo / OriginOS 保活建议”手动设置。
+## Known limitations and troubleshooting
 
-## 版本记录
+- Hotspot toggling relies on a Shizuku UserService reflecting into hidden system APIs. Class names/method signatures may differ across OS versions; several candidates are tried (`TetheringManager$TetheringRequest$Builder` / `TetheringRequest$Builder`, `getWifiApEnabledState` / `getWifiApState`, `dumpsys tethering` / `dumpsys wifi` fallbacks). If "Test hotspot toggle" fails, the exact error is logged; the accessibility fallback can be enabled.
+- Nearby WiFi scanning uses `cmd wifi start-scan` + `cmd wifi list-scan-results` (shell identity); some systems rate-limit scans or return a different format — the parser is tolerant.
+- Amap tiles use GCJ-02 coordinates while the app stores WGS-84 internally; the map picker converts automatically. Amap tiles are public web tiles; switch to OSM in settings if they stop working.
+- The OriginOS launcher masks third-party adaptive icons to a circle, so the icon is designed to look good in a circle; if the notification shade icon cache does not refresh, toggle dark mode once or reboot the phone.
+- Verified on vivo X Fold 5 (V2436A, Android 17 / OriginOS 17.0): Shizuku 13.6.0 UserService connects; hotspot state is read via `IWifiManager.getWifiApEnabledState()` (11 = off / 13 = on); toggling uses `ITetheringConnector.startTethering/stopTethering` (request disables the carrier activation UI and skips entitlement checks), about 1.5 seconds per toggle; both "Test hotspot toggle" and a "Company: hotspot on" rule were verified.
+- The toggle callback (IIntResultListener) never fires on this device, so the app polls the hotspot state after the call to confirm; verified reliable.
+- Background keep-alive (OriginOS high background power usage / auto-start / sleep mode whitelist) cannot be set via adb; apply the tips above manually.
 
-| 版本 | 日期 | 主要改动 |
+## Version history
+
+| Version | Date | Highlights |
 | --- | --- | --- |
-| [v1.2.0](../../releases/tag/v1.2.0) | 2026-12-30 | 长间隔规则事件唤醒（WiFi/蓝牙/解锁广播立即评估并重排下次时间）；新增“最省电”档（300 秒评估 / 360 秒扫描定位）；去掉“切换控制（防抖/冷却）”与“保存设置”，设置即时生效，状态页去掉“待确认”；新图标“午夜霓虹”与通知小图标 |
-| [v1.1.0](../../releases/tag/v1.1.0) | 2026-12-29 | 边到边适配；蓝牙设备条件（已配对列表选择 + 已连接/未连接）；每规则评估间隔；静默时段；规则卡片“当前生效”标签；快捷按钮单行；改规则/设置后服务立即重估 |
-| [v1.0.0](../../releases/tag/v1.0.0) | 2026-12-29 | 首个版本：规则引擎（已连接 WiFi / 附近 WiFi / 地理围栏 / 时间段与节假日）、优先级、防抖与冷却、Shizuku 开关热点、无障碍兜底、前台服务与看门狗、地图选点、日志、设置 |
+| [v1.2.0](../../releases/tag/v1.2.0) | 2026-12-30 | Event wake-up for long-interval rules (WiFi/Bluetooth/unlock broadcasts evaluate immediately and reschedule); new "Max power saving" mode (300 s evaluation / 360 s scan & location); removed "Toggle control (debounce/cooldown)" and the "Save settings" button — settings apply instantly, and the "Pending confirmation" row is gone; new "Midnight Neon" icon and notification icon |
+| [v1.1.0](../../releases/tag/v1.1.0) | 2026-12-29 | Edge-to-edge layout; Bluetooth device condition (paired-device picker, connected / not connected); per-rule evaluation interval; quiet hours; "Active" badge on rule cards; single-line quick action buttons; rules/settings changes re-evaluate immediately |
+| [v1.0.0](../../releases/tag/v1.0.0) | 2026-12-29 | First release: rule engine (connected WiFi / nearby WiFi / geofence / time window & holidays), priorities, debounce and cooldown, Shizuku hotspot toggle, accessibility fallback, foreground service and watchdog, map picker, logs, settings |
 
-完整改动见 [CHANGELOG.md](CHANGELOG.md)。
+See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
-## 构建
+## Build
 
 ```bash
-./gradlew assembleDebug        # 调试包
-./gradlew assembleRelease      # 发布包（debug 证书签名）
-./gradlew testDebugUnitTest    # 单元测试（36 项）
+./gradlew assembleDebug        # debug build
+./gradlew assembleRelease      # release build (signed with the debug key)
+./gradlew testDebugUnitTest    # unit tests (36)
 ```
 
-工具链：JDK 17、Android SDK 35、Gradle 8.9、AGP 8.7.3、Kotlin 2.0.21。需在 `local.properties` 中写 `sdk.dir=<Android SDK 路径>`。
+Toolchain: JDK 17, Android SDK 35, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21. Set `sdk.dir=<Android SDK path>` in `local.properties`.
 
-## 技术栈与致谢
+## Tech stack & credits
 
-- 语言：Kotlin（另有 1 个 AIDL 接口文件 `IHotspotService.aidl`）
-- [AndroidX](https://developer.android.com/jetpack/androidx) / [Material Components](https://github.com/material-components/material-components-android)（Apache-2.0）
-- [osmdroid](https://github.com/osmdroid/osmdroid)（Apache-2.0）：地图选点
-- [Shizuku](https://github.com/RikkaApps/Shizuku-API)（Apache-2.0）：热点开关
-- [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass)（Apache-2.0）
-- 高德地图瓦片、OpenStreetMap 地图数据
+- Language: Kotlin (plus one AIDL interface, `IHotspotService.aidl`)
+- [AndroidX](https://developer.android.com/jetpack/androidx) / [Material Components](https://github.com/material-components/material-components-android) (Apache-2.0)
+- [osmdroid](https://github.com/osmdroid/osmdroid) (Apache-2.0): map picker
+- [Shizuku](https://github.com/RikkaApps/Shizuku-API) (Apache-2.0): hotspot toggling
+- [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (Apache-2.0)
+- Amap map tiles and OpenStreetMap map data
 
-## 许可证
+## License
 
 [MIT](LICENSE)
